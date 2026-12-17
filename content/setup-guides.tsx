@@ -6,9 +6,9 @@ import CodeBlock from "@/app/components/CodeBlock";
 
 export const setupGuides: Record<string, Guide> = {
   "getting-started": {
-    updated: "20 October 2026",
-    title: "Start GroundControl from your computer",
-    description: "Choose this computer or an existing Linux server. The launcher prepares the instance and prints a private link for setup or login.",
+    updated: "17 December 2026",
+    title: "Install GroundControl",
+    description: "Install on your computer or a Linux server, then open the setup or sign-in link.",
     outcome: "A private GroundControl workspace, your owner account and a clear next step for your first project.",
     sections: [
       { id: "before-you-start", title: "Choose where it runs", body: <>
@@ -48,9 +48,20 @@ export const setupGuides: Record<string, Guide> = {
       { id: "on-host", title: "Advanced: install directly on a Linux server", body: <>
         <p>If you are already working in the destination server’s shell, use the canonical installer. Unlike the computer launcher, this command does not open an SSH tunnel on your computer.</p>
         <CodeBlock label="On the Linux server" code="curl -fsSL https://raw.githubusercontent.com/teckedd-code2save/groundcontrol/main/scripts/install | sudo bash" />
-        <p>Add <code>-s -- --json</code> after <code>bash</code> for structured installer output. From your computer, forward the default management port with:</p>
-        <CodeBlock label="On your computer · advanced manual tunnel" code="ssh -N -L 3003:127.0.0.1:3003 your-user@your-server" />
-        <p>Open the server installer’s complete claim link through that tunnel. Server installations live under <code>/opt/groundcontrol</code> by default and use persistent Docker database storage. See <Link href="/docs/distribution">upgrade and recovery</Link> for maintenance.</p>
+        <p>On a VPS with a reachable IPv4, open the link printed on <code>http://SERVER_IP:8000</code>. Use plain HTTP only over a trusted network. If you cannot reach the address, allow TCP 8000 only from your IP or trusted network in the relevant firewall, then rerun the same installer. For public use, <Link href="/docs/publishing">configure HTTPS</Link>.</p>
+        <p>Server installations use <code>/opt/groundcontrol</code> by default and keep their database across installer reruns. See <Link href="/docs/distribution">upgrade and recovery</Link> for maintenance.</p>
+      </> },
+      { id: "proxy-only-linux-sandboxes", title: "Linux sandboxes that use port forwarding", body: <>
+        <p>Use this only if your Linux host has no browser-reachable address of its own and your provider gives you an HTTPS URL for a forwarded port. A regular VPS does not need this step. Both use the same Linux installer.</p>
+        <ol>
+          <li>In your provider’s port-forwarding controls, publish GroundControl’s <strong>host TCP port 3003</strong> by default. On an existing install, run <code>sudo docker port groundcontrol-web 3000/tcp</code> inside the sandbox and use the port after the colon. Do not forward the container’s port 3000 or assume VPS port 8000 is used here.</li>
+          <li>Copy the provider’s HTTPS origin, with no path, query or claim token. On Docker Cloud, you can publish the port from your computer with <code>sbx --cloud port publish SANDBOX_NAME 3003</code>. See <a href="https://docs.docker.com/ai/sandboxes/cloud/usage/#expose-a-port">Docker’s port-forwarding guide</a>.</li>
+          <li>In the sandbox shell, replace the example origin and run the installer:</li>
+        </ol>
+        <CodeBlock label="Inside the Linux sandbox" code="curl -fsSL https://raw.githubusercontent.com/teckedd-code2save/groundcontrol/main/scripts/install | sudo bash -s -- --dashboard-url 'https://YOUR-FORWARDED-HOST'" />
+        <Check><p>Open the claim or sign-in link the installer prints after it verifies that the forwarded URL reaches your instance. Keep the one-time claim link private.</p></Check>
+        <p>If you see <strong>No browser address was verified</strong>, check the forwarded host port and rerun the same command without <code>--upgrade</code>. You do not need to reset a healthy install.</p>
+        <Note><p>The provider controls access to the forwarded URL and how long it lasts. It may be public; remove the forwarding when you finish testing. For ongoing access, see <Link href="/docs/publishing">Publish over HTTPS</Link>.</p></Note>
       </> },
     ],
   },
